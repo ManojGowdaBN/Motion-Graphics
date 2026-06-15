@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voxal - Deploy Voice AI with Confidence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-purple: #6B21A8;
+            --primary-pink: #EC4899;
+            --primary-blue: #3B82F6;
+            --accent-cyan: #06B6D4;
+            --dark-bg: #0F172A;
+            --dark-purple: #2D1B4E;
+            --white: #FFFFFF;
+            --green: #10B981;
+            --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--dark-bg);
+            perspective: 1200px;
+        }
+
+        .gradient-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #6B21A8, #EC4899, #3B82F6, #06B6D4);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .mesh-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(107, 33, 168, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(59, 130, 246, 0.3) 0%, transparent 50%);
+            animation: meshFlow 20s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes meshFlow {
+            0%, 100% {
+                background: 
+                    radial-gradient(circle at 20% 50%, rgba(107, 33, 168, 0.4) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.4) 0%, transparent 50%),
+                    radial-gradient(circle at 40% 20%, rgba(59, 130, 246, 0.3) 0%, transparent 50%);
+            }
+            50% {
+                background: 
+                    radial-gradient(circle at 80% 20%, rgba(107, 33, 168, 0.4) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.4) 0%, transparent 50%),
+                    radial-gradient(circle at 60% 40%, rgba(59, 130, 246, 0.3) 0%, transparent 50%);
+            }
+        }
+
+        .content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ===== SCENE 1: HOOK ===== */
+        .scene-1 {
+            animation: sceneAppear 0s forwards;
+        }
+
+        @keyframes sceneAppear {
+            0% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        .logo-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 200px;
+            height: 100px;
+        }
+
+        .wave-bar {
+            width: 16px;
+            height: 60px;
+            background: linear-gradient(180deg, #A855F7 0%, #EC4899 100%);
+            border-radius: 8px;
+            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.6));
+            transform-origin: center;
+            animation: wavePulse 0.6s var(--ease-elastic) forwards;
+        }
+
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes wavePulse {
+            0% {
+                transform: scaleY(0.2);
+                opacity: 0;
+            }
+            60% {
+                transform: scaleY(1.2);
+            }
+            100% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+
+        .wave-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle at 30% 30%, #A855F7, #EC4899);
+            border-radius: 50%;
+            filter: drop-shadow(0 0 15px rgba(168, 85, 247, 0.8));
+            animation: dotPulse 1.2s ease-in-out 0.5s forwards;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.8;
+            }
+        }
+
+        /* ===== SCENE 2: PROBLEM STATEMENT ===== */
+        .scene-2 {
+            animation: fadeInScene 0.5s var(--ease-smooth) 2s forwards;
+        }
+
+        @keyframes fadeInScene {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .logo-small {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            display: flex;
+            gap: 4px;
+            width: 80px;
+            height: 50px;
+            animation: logoToCorner 0.8s var(--ease-smooth) 2s forwards;
+            opacity: 0;
+        }
+
+        @keyframes logoToCorner {
+            0% {
+                opacity: 1;
+                transform: scale(1) translate(0, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(0.4) translate(0, 0);
+            }
+        }
+
+        .logo-small .wave-bar {
+            height: 30px;
+            width: 8px;
+            animation: none;
+            opacity: 1;
+            transform: scaleY(1);
+        }
+
+        .problem-text {
+            text-align: center;
+            animation: textRevealLines 2s var(--ease-smooth) 2.3s forwards;
+            opacity: 0;
+        }
+
+        @keyframes textRevealLines {
+            0% {
+                opacity: 0;
+                filter: blur(20px);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+
+        .problem-text h1 {
+            font-size: 56px;
+            font-weight: 800;
+            color: var(--white);
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 30px;
+        }
+
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .icon {
+            position: absolute;
+            font-size: 48px;
+            opacity: 0.4;
+            animation: floatIcon 3s ease-in-out 2.5s infinite forwards;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .icon:nth-child(1) { left: 15%; top: 35%; animation-delay: 2.5s; }
+        .icon:nth-child(2) { right: 15%; top: 25%; animation-delay: 2.7s; }
+        .icon:nth-child(3) { left: 20%; bottom: 25%; animation-delay: 2.9s; }
+
+        /* ===== SCENE 3: SOLUTION REVEAL ===== */
+        .scene-3 {
+            animation: fadeInScene 0.5s var(--ease-smooth) 4s forwards;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .logo-center {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 280px;
+            height: 140px;
+            animation: logoBounceIn 1s var(--ease-elastic) 4.2s forwards;
+            opacity: 0;
+        }
+
+        @keyframes logoBounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        .logo-center .wave-bar {
+            height: 80px;
+            width: 20px;
+            animation: none;
+            transform: scaleY(1);
+            opacity: 1;
+        }
+
+        .glow-ring {
+            position: absolute;
+            width: 320px;
+            height: 160px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-radius: 50%;
+            animation: glowPulse 2s ease-in-out 4.2s infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        .tagline {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--white);
+            text-align: center;
+            animation: fadeInUp 0.6s var(--ease-smooth) 5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .features {
+            display: flex;
+            gap: 40px;
+            position: absolute;
+            bottom: 100px;
+            animation: fadeInScene 0.5s var(--ease-smooth) 5.2s forwards;
+            opacity: 0;
+        }
+
+        .feature-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            animation: slideUpBadge 0.6s var(--ease-bounce) forwards;
+            opacity: 0;
+        }
+
+        .feature-badge:nth-child(1) { animation-delay: 5.3s; }
+        .feature-badge:nth-child(2) { animation-delay: 5.5s; }
+        .feature-badge:nth-child(3) { animation-delay: 5.7s; }
+
+        @keyframes slideUpBadge {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .badge-icon {
+            font-size: 32px;
+        }
+
+        .badge-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--white);
+            text-align: center;
+        }
+
+        /* Particle system */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #06B6D4;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: floatUp 4s linear infinite;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-500px);
+                opacity: 0;
+            }
+        }
+
+        /* ===== SCENE 4: PLATFORM DEMO ===== */
+        .scene-4 {
+            animation: fadeInScene 0.5s var(--ease-smooth) 7s forwards;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .terminal {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            color: var(--white);
+            animation: scaleIn 0.4s var(--ease-smooth) 7.2s forwards;
+            opacity: 0;
+            box-shadow: 0 20px 60px rgba(6, 182, 212, 0.2);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot:nth-child(1) { background: #EC4899; }
+        .terminal-dot:nth-child(2) { background: #F59E0B; }
+        .terminal-dot:nth-child(3) { background: #10B981; }
+
+        .terminal-line {
+            margin: 8px 0;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .command {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .output {
+            color: #10B981;
+            margin: 4px 0;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background: var(--accent-cyan);
+            margin-left: 4px;
+            animation: blink 0.8s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .checkmark {
+            display: inline-block;
+            color: var(--green);
+            font-weight: bold;
+            animation: drawCheckmark 0.6s var(--ease-smooth) 8.5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes drawCheckmark {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .metrics {
+            display: flex;
+            gap: 60px;
+            position: absolute;
+            right: 60px;
+            animation: slideInRight 0.6s var(--ease-smooth) 8s forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-value.green {
+            color: var(--green);
+        }
+
+        /* ===== SCENE 5: SOCIAL PROOF ===== */
+        .scene-5 {
+            animation: fadeInScene 0.5s var(--ease-smooth) 11s forwards;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInScene 0.5s var(--ease-smooth) 11.3s forwards;
+            opacity: 0;
+        }
+
+        .client-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 32px;
+            opacity: 0.4;
+            animation: fadeInScale 0.4s var(--ease-smooth) forwards;
+        }
+
+        .client-logo:nth-child(1) { animation-delay: 11.3s; }
+        .client-logo:nth-child(2) { animation-delay: 11.4s; }
+        .client-logo:nth-child(3) { animation-delay: 11.5s; }
+        .client-logo:nth-child(4) { animation-delay: 11.6s; }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+        }
+
+        .proof-text {
+            font-size: 20px;
+            color: var(--white);
+            text-align: center;
+            animation: fadeInUp 0.6s var(--ease-smooth) 11.5s forwards;
+            opacity: 0;
+        }
+
+        .counter {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            text-align: center;
+            animation: countUp 1.5s ease-out 11.8s forwards;
+            opacity: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                content: counter(0);
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ===== SCENE 6: CALL-TO-ACTION ===== */
+        .scene-6 {
+            animation: fadeInScene 0.5s var(--ease-smooth) 13s forwards;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .final-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 300px;
+            height: 150px;
+            animation: logoFinalPos 0.6s var(--ease-smooth) 13.2s forwards;
+            opacity: 0;
+        }
+
+        @keyframes logoFinalPos {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .final-logo .wave-bar {
+            height: 100px;
+            width: 24px;
+            animation: none;
+            transform: scaleY(1);
+            opacity: 1;
+        }
+
+        .final-tagline {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--white);
+            animation: fadeInUp 0.6s var(--ease-smooth) 13.4s forwards;
+            opacity: 0;
+        }
+
+        .cta-button {
+            padding: 16px 40px;
+            background: var(--white);
+            color: var(--primary-purple);
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            animation: bounceIn 0.6s var(--ease-elastic) 13.6s forwards;
+            opacity: 0;
+            box-shadow: 0 10px 40px rgba(236, 72, 153, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(236, 72, 153, 0.4);
+        }
+
+        .final-url {
+            font-size: 18px;
+            color: var(--white);
+            opacity: 0.8;
+            animation: fadeInUp 0.6s var(--ease-smooth) 13.8s forwards;
+            opacity: 0;
+        }
+
+        /* Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .problem-text h1 {
+                font-size: 36px;
+            }
+
+            .tagline {
+                font-size: 22px;
+            }
+
+            .features {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .logo-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .client-logo {
+                width: 80px;
+                height: 80px;
+                font-size: 24px;
+            }
+
+            .terminal {
+                font-size: 12px;
+                padding: 20px;
+            }
+
+            .metrics {
+                right: 20px;
+                gap: 30px;
+            }
+
+            .metric-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <div class="gradient-background"></div>
+        <div class="mesh-gradient"></div>
+
+        <div class="content">
+            <!-- SCENE 1: HOOK (0-2s) -->
+            <section class="scene scene-1">
+                <div class="logo-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-dot"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </section>
+
+            <!-- SCENE 2: PROBLEM (2-4s) -->
+            <section class="scene scene-2">
+                <div class="logo-small">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-dot"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+
+                <div class="problem-text">
+                    <h1>Voice AI is hard to deploy</h1>
+                </div>
+
+                <div class="floating-icons">
+                    <div class="icon">🖥️</div>
+                    <div class="icon">⚠️</div>
+                    <div class="icon">⏱️</div>
+                </div>
+            </section>
+
+            <!-- SCENE 3: SOLUTION (4-7s) -->
+            <section class="scene scene-3">
+                <div style="position: relative;">
+                    <div class="glow-ring"></div>
+                    <div class="logo-center">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-dot"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+
+                <div class="tagline">Deploy Voice AI with Confidence</div>
+
+                <div class="features">
+                    <div class="feature-badge">
+                        <div class="badge-icon">🚀</div>
+                        <div class="badge-text">1-Click Deploy</div>
+                    </div>
+                    <div class="feature-badge">
+                        <div class="badge-icon">🛡️</div>
+                        <div class="badge-text">Zero Downtime</div>
+                    </div>
+                    <div class="feature-badge">
+                        <div class="badge-icon">📊</div>
+                        <div class="badge-text">Real-Time Monitor</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCENE 4: PLATFORM DEMO (7-11s) -->
+            <section class="scene scene-4">
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-dot"></div>
+                        <div class="terminal-dot"></div>
+                        <div class="terminal-dot"></div>
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="command">$ voxal deploy --env production</span>
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="output">→ Building agent v2.4.0...</span>
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="output">→ Provisioning telephony...</span>
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="output">→ Routing global traffic...</span>
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="checkmark">✓</span>
+                        <span class="output" style="margin-left: 8px;">Live · 99.9% uptime</span>
+                    </div>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">Latency</div>
+                        <div class="metric-value green">214ms</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Active Calls</div>
+                        <div class="metric-value">14,205</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Success Rate</div>
+                        <div class="metric-value green">99.7%</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCENE 5: SOCIAL PROOF (11-13s) -->
+            <section class="scene scene-5">
+                <div class="logo-grid">
+                    <div class="client-logo">🏥</div>
+                    <div class="client-logo">🌬️</div>
+                    <div class="client-logo">♪</div>
+                    <div class="client-logo">🤖</div>
+                </div>
+
+                <div class="proof-text">Trusted by teams shipping millions of calls</div>
+
+                <div class="counter" data-value="400000000">400M+ calls deployed</div>
+            </section>
+
+            <!-- SCENE 6: CTA (13-15s) -->
+            <section class="scene scene-6">
+                <div class="final-logo">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-dot"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+
+                <div class="final-tagline">Deploy Voice AI with Confidence</div>
+
+                <button class="cta-button">Start Deploying →</button>
+
+                <div class="final-url">voxal.co</div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Counter animation
+        function animateCounter(element, value, duration) {
+            const start = 0;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = Math.floor(start + (value - start) * progress);
+                const formatted = new Intl.NumberFormat('en-US').format(current);
+                
+                element.textContent = formatted + '+ calls deployed';
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        // Trigger counter on scene 5
+        setTimeout(() => {
+            const counter = document.querySelector('.counter');
+            animateCounter(counter, 400000000, 1500);
+        }, 11800);
+
+        // Terminal typing effect
+        function typeTerminal() {
+            const lines = document.querySelectorAll('.terminal-line');
+            let delay = 7300;
+
+            lines.forEach((line, index) => {
+                setTimeout(() => {
+                    line.style.animation = `fadeInUp 0.4s var(--ease-smooth) forwards`;
+                }, delay + index * 200);
+            });
+        }
+
+        typeTerminal();
+
+        // Particle generation for Scene 3
+        function generateParticles() {
+            const container = document.querySelector('.scene-3');
+            const particlesDiv = document.createElement('div');
+            particlesDiv.className = 'particles';
+
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.bottom = Math.random() * -50 + 'px';
+                particle.style.animationDelay = 4.2 + Math.random() * 2 + 's';
+                particle.style.animationDuration = 3 + Math.random() * 2 + 's';
+                particlesDiv.appendChild(particle);
+            }
+
+            container.appendChild(particlesDiv);
+        }
+
+        generateParticles();
+
+        // Video auto-play on page load
+        window.addEventListener('load', () => {
+            console.log('Voxal Motion Graphics Video - 15 seconds');
+            console.log('Starting animation sequence...');
+        });
+
+        // Optional: Export to canvas
+        function exportFrame() {
+            html2canvas(document.querySelector('.video-container')).then(canvas => {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `voxal-frame-${Date.now()}.png`;
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
